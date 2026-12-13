@@ -64,3 +64,9 @@ python tests/browser/profile.py /path/to/v1.html /path/to/v2.html qa-output
 ```
 
 The browser tests inject a fake video stream and a fixed-cost synthetic recognizer into test copies in memory; production files have no mock code or test hooks. The automated tests are not proof of physical webcam, real model or Windows GPU compatibility. See [audit and benchmark report](reports/PERFORMANCE-REPORT.md) and the raw JSON in `reports/`.
+
+## Deploy to Vercel (static hosting)
+
+Import the Git repository containing this `package.json` and `vercel.json` at its root. If you keep the project inside a `VibeCam/` directory, set Vercel's Root Directory to `VibeCam` instead. Choose framework **Other**. The included configuration runs `npm run build:vercel`, publishes `dist`, and skips dependency installation. Do not use `npm start` as the deployment build command: `server.js` is only for local development.
+
+To verify the build locally, run `npm run build:vercel` and check that `dist/index.html`, `dist/styles.css`, `dist/favicon.svg` and `dist/src/app.js` exist. The existing `npm run build` standalone workflow is unchanged. Push the files to Git and deploy the latest commit. HTTPS enables camera permission requests, but MediaPipe still requires access to its external model and library URLs. The app remains client-only; there is no camera upload endpoint. If a deployment still returns 404, inspect the selected root, build log, output directory and deployment URL.
