@@ -34,7 +34,11 @@ with sync_playwright() as p:
    r.update(page.evaluate('''()=>({backend:__test.recognizer.backend,delegate:__test.recognizer.delegate,cameraFPS:__test.diagnostics.snapshot.cameraFPS,gestureFPS:__test.diagnostics.snapshot.gestureFPS,inferenceMs:__test.diagnostics.snapshot.inferenceMs,latencyMs:__test.diagnostics.snapshot.latencyMs})'''));assert r['backend']=='worker',r
    page.locator('#capture').click();page.wait_for_function("document.querySelector('#photo-dialog').open");assert page.evaluate("async()=>{const b=await fetch(document.querySelector('#photo-preview').src).then(r=>r.blob());return b.type==='image/png'&&b.size>1000}");page.locator('#close-photo').click();res['checks'].append('Actual Worker and simulated camera / gesture activation / PNG capture passed')
    page.locator('[data-preview=love]').click();page.wait_for_timeout(100);page.locator('[data-preview=disco]').click();page.wait_for_timeout(600);assert page.evaluate('__test.effects.mode')=='disco';assert page.evaluate('__test.effects.outgoing===null');res['checks'].append('Crossfade / rapid switching passed')
-   page.locator('#sound').click();assert page.locator('#sound').get_attribute('aria-pressed')=='true';page.locator('#sound').click();assert page.locator('#sound').get_attribute('aria-pressed')=='false';res['checks'].append('Audio toggle passed')
+   if page.locator('#sound-status').count():
+    page.wait_for_function("document.querySelector('#sound-status').dataset.state==='playing'");page.locator('#sound').click();page.wait_for_function("document.querySelector('#sound-status').dataset.state==='paused'");page.locator('#sound').click();page.wait_for_function("document.querySelector('#sound-status').dataset.state==='playing'")
+   else:
+    page.locator('#sound').click();assert page.locator('#sound').get_attribute('aria-pressed')=='true';page.locator('#sound').click();assert page.locator('#sound').get_attribute('aria-pressed')=='false'
+   res['checks'].append('Audio toggle passed')
   res['simulated_inference'].append(r);save();print('synthetic',r,flush=True);page.locator('#stop').click();assert page.evaluate("__stream.getTracks().every(t=>t.readyState==='ended')&&document.querySelector('#video').srcObject===null");page.evaluate('clearInterval(__timer)')
   if v2:assert page.evaluate('__test.recognizer.worker===null&&__test.effects.count===0');res['checks'].append('Stop releases camera, worker, active particles')
   assert not err,err;save();page.close()
