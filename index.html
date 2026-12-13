@@ -14,6 +14,8 @@
     <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14" stroke-width="3"/></symbol>
     <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></symbol>
     <symbol id="i-rain" viewBox="0 0 24 24"><path d="M5 14a5 5 0 0 1-1-9 6.5 6.5 0 0 1 12-1A5 5 0 1 1 19 14h-1M8 15l-2 4m7-4-2 4m7-4-2 4"/></symbol>
@@ -26,7 +28,7 @@
   </svg>
   <header class="topbar">
     <div class="brand"><span class="brand-mark"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M11 9H7v7m18-7h4v7M7 21v6h7m15-6v6h-7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="m12 17 4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Vibe<span class="brand-accent">Cam</span><small>GESTURE STUDIO</small></span></div>
-    <div class="header-right"><span class="private"><svg><use href="#i-lock"/></svg> Kamera privat</span><span class="version">V.02</span></div>
+    <div class="header-right"><span class="private"><svg><use href="#i-lock"/></svg> Kamera privat</span><span class="version">V.2.1</span></div>
   </header>
   <main class="shell">
     <section class="intro">
@@ -40,7 +42,7 @@
           <video id="video" autoplay muted playsinline aria-label="Pratinjau webcam"></video>
           <div class="placeholder" id="placeholder">
             <div class="focus-grid"></div>
-            <div class="placeholder-content"><div class="viewfinder"><span class="bracket tl"></span><span class="bracket tr"></span><span class="bracket bl"></span><span class="bracket br"></span><div class="orb"><svg><use href="#i-video"/></svg></div></div><h2 id="placeholder-title">Your vibe starts here.</h2><p id="placeholder-copy">Aktifkan kamera, lalu tunjukkan gesture dengan kedua tangan.</p><button class="primary inline-start" id="hero-start"><svg><use href="#i-video"/></svg> Start camera</button></div>
+            <div class="placeholder-content"><div class="viewfinder"><span class="bracket tl"></span><span class="bracket tr"></span><span class="bracket bl"></span><span class="bracket br"></span><div class="orb"><svg><use href="#i-video"/></svg></div></div><h2 id="placeholder-title">Your vibe starts here.</h2><p id="placeholder-copy">Aktifkan kamera, lalu tunjukkan gesture dengan kedua tangan.</p><button class="primary inline-start" id="hero-start"><svg><use href="#i-video"/></svg> Start Experience</button></div>
           </div>
           <canvas id="effects" aria-hidden="true"></canvas>
           <div class="stage-top"><span class="stage-chip" id="mode-chip"><span class="mode-dot"></span><span id="mode-name">NO EFFECT</span></span><span class="stage-chip mirror-chip"><span id="stage-label">MIRROR VIEW</span></span></div>
@@ -48,7 +50,12 @@
           <div class="capture-flash" id="capture-flash" aria-hidden="true"></div>
         </div>
         <div class="detection" role="status" aria-live="polite"><span class="detect-icon"><svg><use href="#i-sparkles"/></svg></span><div class="detect-copy"><span>GESTURE DETECTION</span><strong id="gesture-status">Kamera belum aktif</strong><small id="gesture-detail">Tunjukkan kedua tangan untuk memulai.</small></div><div class="hand-meter" aria-label="Tangan terdeteksi"><span id="hand-one">1</span><span id="hand-two">2</span><small id="hand-count">0/2</small></div></div>
-        <div class="controls"><button class="primary" id="start"><svg><use href="#i-video"/></svg><span>Start camera</span></button><button class="secondary" id="stop" disabled><svg><use href="#i-stop"/></svg><span>Stop</span></button><span class="control-spacer"></span><button class="secondary icon-button" id="sound" aria-pressed="false" aria-label="Aktifkan suara" title="Suara nonaktif"><svg><use id="sound-icon" href="#i-mute"/></svg><span id="sound-label">Sound off</span></button><button class="capture" id="capture" disabled aria-label="Ambil foto" title="Ambil foto"><svg><use href="#i-camera"/></svg><span>Capture</span></button></div>
+        <div class="controls"><button class="primary" id="start"><svg><use href="#i-video"/></svg><span>Start Experience</span></button><button class="secondary" id="stop" disabled aria-label="Stop camera" title="Stop camera"><svg><use href="#i-stop"/></svg><span>Stop camera</span></button><span class="control-spacer"></span><button class="capture" id="capture" disabled aria-label="Ambil foto" title="Ambil foto"><svg><use href="#i-camera"/></svg><span>Capture</span></button></div>
+        <div class="soundtrack" aria-label="Global soundtrack">
+          <div class="soundtrack-info"><span class="soundtrack-title"><svg aria-hidden="true"><use href="#i-volume"/></svg> SOUNDTRACK</span><span id="sound-status" role="status" aria-live="polite">Mulai experience untuk memutar musik.</span></div>
+          <button class="secondary soundtrack-play" id="sound" disabled aria-pressed="false" aria-label="Play soundtrack" title="Play soundtrack"><svg aria-hidden="true"><use id="sound-icon" href="#i-play"/></svg><span id="sound-label">Play</span></button>
+          <label class="soundtrack-volume" for="volume"><span class="volume-caption">Volume</span><input id="volume" type="range" min="0" max="100" value="45" aria-label="Volume soundtrack"><output id="volume-value" for="volume">45%</output></label>
+        </div>
         <div id="notice" class="notice" role="status" hidden></div>
         <div class="quality-bar"><label for="quality">QUALITY <select id="quality"><option value="0">Performance</option><option value="1" selected>Balanced</option><option value="2">Ultra</option></select></label><label class="quality-check"><input type="checkbox" id="adaptive" checked> Adaptive</label><label class="quality-check"><input type="checkbox" id="flashes" checked> Light pulses</label><span id="effective-quality" class="effective-quality">Balanced</span></div>
         <details id="diagnostics" class="diagnostics"><summary><span>PERFORMANCE DIAGNOSTICS</span><span class="diagnostics-hint">Live metrics</span></summary><div class="metrics-grid">
