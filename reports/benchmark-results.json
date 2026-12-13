@@ -1,0 +1,139 @@
+{
+  "environment": {
+    "browser": "144.0.7559.96",
+    "viewport": [
+      1280,
+      960
+    ],
+    "platform": "Linux headless Chromium; no real MediaPipe, physical webcam or GPU driver validation"
+  },
+  "preview": [
+    {
+      "fps": 59.99,
+      "meanJsMs": 1.135,
+      "p95GapMs": 16.7,
+      "frames": 96,
+      "particles": 226,
+      "canvas": [
+        771,
+        481
+      ],
+      "version": "v1",
+      "mode": "rain",
+      "preset": "original"
+    },
+    {
+      "fps": 60,
+      "meanJsMs": 0.397,
+      "p95GapMs": 16.7,
+      "frames": 96,
+      "particles": 52,
+      "canvas": [
+        771,
+        481
+      ],
+      "version": "v1",
+      "mode": "love",
+      "preset": "original"
+    },
+    {
+      "fps": 59.99,
+      "meanJsMs": 0.201,
+      "p95GapMs": 16.7,
+      "frames": 96,
+      "particles": 32,
+      "canvas": [
+        771,
+        481
+      ],
+      "version": "v1",
+      "mode": "disco",
+      "preset": "original"
+    },
+    {
+      "fps": 59.99,
+      "meanJsMs": 0.319,
+      "p95GapMs": 16.8,
+      "frames": 96,
+      "particles": 429,
+      "canvas": [
+        771,
+        481
+      ],
+      "version": "v2",
+      "mode": "rain",
+      "preset": "Balanced"
+    },
+    {
+      "fps": 60.11,
+      "meanJsMs": 1.08,
+      "p95GapMs": 16.7,
+      "frames": 97,
+      "particles": 228,
+      "canvas": [
+        771,
+        481
+      ],
+      "version": "v2",
+      "mode": "love",
+      "preset": "Balanced"
+    },
+    {
+      "fps": 58.92,
+      "meanJsMs": 0.482,
+      "p95GapMs": 16.8,
+      "frames": 96,
+      "particles": 72,
+      "canvas": [
+        771,
+        481
+      ],
+      "version": "v2",
+      "mode": "disco",
+      "preset": "Balanced"
+    }
+  ],
+  "simulated_inference": [
+    {
+      "fps": 47.42,
+      "meanJsMs": 0.78,
+      "p95GapMs": 33.4,
+      "frames": 95,
+      "particles": 243,
+      "canvas": [
+        771,
+        481
+      ],
+      "version": "v1",
+      "mode": "rain",
+      "inference": "25ms synthetic busy wait per frame"
+    },
+    {
+      "fps": 59.99,
+      "meanJsMs": 0.426,
+      "p95GapMs": 16.7,
+      "frames": 120,
+      "particles": 434,
+      "canvas": [
+        771,
+        481
+      ],
+      "version": "v2",
+      "mode": "rain",
+      "inference": "25ms synthetic busy wait per frame",
+      "backend": "worker",
+      "delegate": "CPU",
+      "cameraFPS": 30.012004801921467,
+      "gestureFPS": 17.00680272108883,
+      "inferenceMs": 25.035294117642266,
+      "latencyMs": 36.47058823529069
+    }
+  ],
+  "checks": [
+    "Actual Worker and simulated camera / gesture activation / PNG capture passed",
+    "Crossfade / rapid switching passed",
+    "Audio toggle passed",
+    "Stop releases camera, worker, active particles",
+    "390px mobile no horizontal overflow"
+  ]
+}

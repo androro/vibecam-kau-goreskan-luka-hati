@@ -1,0 +1,75 @@
+[
+  {
+    "version": "v2",
+    "preset": "0",
+    "elapsedSeconds": 3.023,
+    "browserProcessCpuSeconds": 5.39,
+    "processCpuDeltas": [
+      {
+        "type": "browser",
+        "cpuSeconds": 0.72
+      },
+      {
+        "type": "renderer",
+        "cpuSeconds": 0.0
+      },
+      {
+        "type": "renderer",
+        "cpuSeconds": 2.65
+      },
+      {
+        "type": "network.mojom.NetworkService",
+        "cpuSeconds": 0.0
+      },
+      {
+        "type": "storage.mojom.StorageService",
+        "cpuSeconds": 0.0
+      },
+      {
+        "type": "GPU",
+        "cpuSeconds": 2.02
+      }
+    ],
+    "mainThreadTaskSeconds": 1.597,
+    "mainJsHeapBeforeBytes": 3425720,
+    "mainJsHeapAfterBytes": 3354112,
+    "gpuFeatureStatus": {
+      "2d_canvas": "disabled_software",
+      "direct_rendering_display_compositor": "disabled_off_ok",
+      "gpu_compositing": "disabled_software",
+      "multiple_raster_threads": "disabled_off",
+      "opengl": "disabled_off",
+      "rasterization": "disabled_software",
+      "raw_draw": "disabled_off_ok",
+      "skia_graphite": "disabled_off",
+      "trees_in_viz": "disabled_off",
+      "video_decode": "disabled_software",
+      "video_encode": "disabled_software",
+      "vulkan": "disabled_off",
+      "webgl": "disabled_off",
+      "webgpu": "disabled_off",
+      "webnn": "disabled_off"
+    },
+    "gpuDevices": [
+      {
+        "vendorId": 0,
+        "deviceId": 0,
+        "vendorString": "",
+        "deviceString": "",
+        "driverVendor": "",
+        "driverVersion": ""
+      }
+    ],
+    "sample": {
+      "fps": 59.95,
+      "meanJsMs": 0.193,
+      "p95GapMs": 16.8,
+      "frames": 180,
+      "particles": 227,
+      "canvas": [
+        646,
+        403
+      ]
+    }
+  }
+]
