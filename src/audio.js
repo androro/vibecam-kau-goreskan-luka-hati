@@ -1,0 +1,20 @@
+import {BPM} from './effects.js';
+// Original synthesized sounds, no media files, microphone or audio downloads.
+export class SoundEngine {
+  constructor(){this.enabled=false;this.context=null;this.mode='idle';this.nodes=[];this.timer=null;this.origin=0;this.wallOrigin=performance.now();this.beat=0;this.rainBuffer=null;this.hatBuffer=null;}
+  async toggle(){
+    if(this.enabled){this.enabled=false;this.stop();return false;}
+    const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw new Error('Browser tidak mendukung Web Audio.');
+    this.context??=new Audio();await this.context.resume();this.enabled=true;this.start();return true;
+  }
+  setMode(mode){if(mode===this.mode)return;this.stop();this.mode=mode;this.wallOrigin=performance.now();if(this.enabled)this.start();}
+  seconds(now){return this.enabled&&this.mode==='disco'&&this.context?.state==='running'?Math.max(0,this.context.currentTime-this.origin):Math.max(0,(now-this.wallOrigin)/1000);}
+  stop(){if(this.timer!==null){clearInterval(this.timer);this.timer=null;}if(this.bus){try{this.bus.disconnect();}catch{}this.bus=null;}for(const node of this.nodes){try{node.stop();}catch{}try{node.disconnect();}catch{}}this.nodes=[];}
+  start(){this.stop();if(!this.enabled||!this.context||this.mode==='idle'||document.hidden)return;const c=this.context;this.origin=c.currentTime+.07;this.bus=c.createGain();this.bus.gain.value=.20;this.bus.connect(c.destination);if(this.mode==='rain'){if(!this.rainBuffer){const length=c.sampleRate*3,buffer=c.createBuffer(1,length,c.sampleRate),samples=buffer.getChannelData(0);let prev=0;for(let i=0;i<length;i++){prev=(prev+.075*(Math.random()*2-1))/1.075;samples[i]=prev*3;}this.rainBuffer=buffer;}const buffer=this.rainBuffer;const src=c.createBufferSource(),filter=c.createBiquadFilter();src.buffer=buffer;src.loop=true;filter.type='lowpass';filter.frequency.value=1800;src.connect(filter);filter.connect(this.bus);src.start();this.nodes.push(src,filter);return;}if(this.mode==='love'){this.chime(c.currentTime+.05);this.timer=setInterval(()=>this.chime(c.currentTime+.05),2400);return;}this.beat=0;this.next=this.origin;const schedule=()=>{while(this.next<c.currentTime+.12){if(this.next>=c.currentTime-.03){this.kick(this.next);this.hat(this.next+60/BPM/2);if(this.beat%2===1)this.tone(155,this.next,.08,'triangle',.20);}this.next+=60/BPM;this.beat++;}};schedule();this.timer=setInterval(schedule,50);}
+  track(source){this.nodes.push(source);source.addEventListener('ended',()=>{const i=this.nodes.indexOf(source);if(i!==-1)this.nodes.splice(i,1);try{source.disconnect();}catch{}},{once:true});}
+  tone(freq,t,dur,type,amp){const c=this.context;if(!this.bus)return;const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(amp,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+dur+.03);this.track(o);o.onended=()=>g.disconnect();}
+  chime(t){[523.25,659.25,783.99].forEach((f,i)=>this.tone(f,t+i*.13,.50,'sine',.12));}
+  kick(t){const c=this.context;if(!this.bus)return;const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(115,t);o.frequency.exponentialRampToValueAtTime(45,t+.14);g.gain.setValueAtTime(.65,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(this.bus);o.start(t);o.stop(t+.21);this.track(o);o.onended=()=>g.disconnect();}
+  hat(t){const c=this.context;if(!this.bus)return;if(!this.hatBuffer){const b=c.createBuffer(1,Math.floor(c.sampleRate*.045),c.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);this.hatBuffer=b;}const b=this.hatBuffer;const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='highpass';f.frequency.value=6500;g.gain.value=.15;s.connect(f);f.connect(g);g.connect(this.bus);s.start(t);this.track(s);s.onended=()=>{f.disconnect();g.disconnect();};}
+  visibility(){if(document.hidden)this.stop();else if(this.enabled)this.start();}
+}
