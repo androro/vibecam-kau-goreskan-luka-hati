@@ -10,7 +10,7 @@ const ui=Object.fromEntries(['stage','video','placeholder','placeholder-title','
 const cards=[...document.querySelectorAll('[data-preview]')];
 const modes={idle:'NO EFFECT',rain:'RAIN APOCALYPSE',love:'LOVE EXPLOSION',disco:'DISCO OVERLOAD'};
 const modeLabels={rain:'Double Thumbs Down',love:'Heart Hands',disco:'Rock On'};
-const effects=new Effects(ui.effects,ui.stage),sound=new SoundEngine(),recognizer=new Recognizer(),gate=new StabilityGate({exit:650});
+const effects=new Effects(ui.effects,ui.stage),sound=new SoundEngine(updateSoundUI),recognizer=new Recognizer(),gate=new StabilityGate({exit:650});
 const diagnostics=new Diagnostics(ui.video),quality=new QualityController(matchMedia('(max-width: 650px)').matches?0:1,true);
 const debug=$('diagnostics'),qualitySelect=$('quality'),adaptive=$('adaptive'),flashToggle=$('flashes');
 qualitySelect.value=String(quality.level);effects.setQuality(PRESETS[quality.level]);recognizer.configure(PRESETS[quality.level]);
@@ -38,11 +38,11 @@ function updateDetection(){
   else {title=count?'Satu tangan terdeteksi':'Mencari kedua tangan…';detail='Pastikan kedua tangan masuk ke dalam frame.';}
   const key=`${title}|${detail}|${count}`;if(key===lastStatus)return;lastStatus=key;ui['gesture-status'].textContent=title;ui['gesture-detail'].textContent=detail;ui['hand-one'].classList.toggle('on',count>=1);ui['hand-two'].classList.toggle('on',count>=2);ui['hand-count'].textContent=`${count}/2`;
 }
-function applyMode(mode){if(mode===current)return;current=mode;ui.stage.dataset.mode=mode;ui['mode-name'].textContent=modes[mode];effects.setMode(mode);sound.setMode(mode);for(const card of cards)card.classList.toggle('active',card.dataset.preview===mode);updateDetection();}
+function applyMode(mode){if(mode===current)return;current=mode;ui.stage.dataset.mode=mode;ui['mode-name'].textContent=modes[mode];effects.setMode(mode);for(const card of cards)card.classList.toggle('active',card.dataset.preview===mode);updateDetection();}
 function setManual(mode){manual=mode;gate.reset();observed='idle';for(const card of cards)card.setAttribute('aria-pressed',String(mode===card.dataset.preview));applyMode(mode||'idle');updateState();ensureLoop();}
 function ensureLoop(){if(!document.hidden&&!frameId&&(state==='live'||manual||effects.running))frameId=requestAnimationFrame(tick);}
 function tick(now){frameId=0;if(document.hidden||state!=='live'&&!manual&&!effects.running)return;
-  const t=performance.now();effects.frame(now,sound.seconds(now));diagnostics.render(now,performance.now()-t);
+  const t=performance.now();effects.frame(now,current==='disco'||effects.outgoing?.mode==='disco'?sound.pulse(now):null);diagnostics.render(now,performance.now()-t);
   if(state==='live'&&ready&&now-lastDetection>1600&&(count!==0||(!manual&&current!=='idle'))){count=0;observed='idle';gate.reset();if(!manual)applyMode('idle');updateDetection();}
   ensureLoop();
 }
@@ -54,7 +54,7 @@ function detectorStatus(s){backend=s.backend;delegate=s.delegate;ready=backend==
 function detectorError(e){console.error(e);ready=false;mlError=true;backend='off';delegate='—';count=0;observed='idle';if(!manual)applyMode('idle');notice('Deteksi tangan gagal dimuat. Periksa akses CDN, lalu Stop dan Start kamera. Preview manual tetap tersedia.');updateDetection();}
 function cameraMessage(e){switch(e.name){case 'NotAllowedError':case 'PermissionDeniedError':return 'Izin kamera ditolak. Aktifkan izin kamera pada pengaturan situs, lalu coba lagi.';case 'NotFoundError':return 'Tidak ditemukan kamera yang tersedia.';case 'NotReadableError':return 'Kamera sedang digunakan aplikasi lain atau tidak dapat diakses.';case 'OverconstrainedError':return 'Pengaturan kamera tidak didukung perangkat ini.';default:return e.message||'Tidak dapat mengaktifkan kamera.';}}
 async function startCamera(){
-  if(state!=='offline')return;const token=++session;notice();ready=false;mlError=false;count=0;observed='idle';setManual(null);state='loading';updateState();
+  if(state!=='offline')return;void sound.start();const token=++session;notice();ready=false;mlError=false;count=0;observed='idle';setManual(null);state='loading';updateState();
   try{const started=await camera.start();if(token!==session||!started)return;state='live';diagnostics.reset();diagnostics.startCamera();updateState();ensureLoop();}
   catch(e){if(token!==session)return;stopCamera();notice(cameraMessage(e));return;}
   recognizer.start(ui.video,{onResult,onStatus:detectorStatus,onError:detectorError});
@@ -63,11 +63,22 @@ function stopCamera(){++session;recognizer.stop();camera.stop();diagnostics.stop
 function releasePhoto(){if(photoURL){URL.revokeObjectURL(photoURL);photoURL=null;}ui['photo-preview'].removeAttribute('src');ui.download.removeAttribute('href');}
 async function capture(){if(state!=='live'||capturing)return;capturing=true;updateState();const token=session;try{const blob=await captureFrame(ui.video,ui.effects,ui.stage);if(token!==session)return;releasePhoto();photoURL=URL.createObjectURL(blob);ui['photo-preview'].src=photoURL;ui.download.href=photoURL;ui.download.download=`VibeCam-${new Date().toISOString().replace(/[:.]/g,'-')}.png`;ui['capture-flash'].classList.remove('flash');void ui['capture-flash'].offsetWidth;ui['capture-flash'].classList.add('flash');if(!ui['photo-dialog'].open)ui['photo-dialog'].showModal();}catch(e){notice(e.message);}finally{capturing=false;updateState();}}
 ui.start.addEventListener('click',startCamera);ui['hero-start'].addEventListener('click',startCamera);ui.stop.addEventListener('click',stopCamera);ui.capture.addEventListener('click',capture);
-ui.sound.addEventListener('click',async()=>{ui.sound.disabled=true;try{const enabled=await sound.toggle();ui.sound.setAttribute('aria-pressed',String(enabled));ui.sound.setAttribute('aria-label',enabled?'Nonaktifkan suara':'Aktifkan suara');ui.sound.title=enabled?'Suara aktif':'Suara nonaktif';ui['sound-label'].textContent=enabled?'Sound on':'Sound off';ui['sound-icon'].setAttribute('href',enabled?'#i-volume':'#i-mute');}catch(e){notice(e.message);}finally{ui.sound.disabled=false;}});
+function updateSoundUI(state){
+  const playing=state==='playing',loading=state==='loading',error=state==='error';
+  ui.sound.disabled=state==='idle'||loading;ui.sound.setAttribute('aria-pressed',String(playing));
+  ui.sound.setAttribute('aria-label',playing?'Pause soundtrack':'Play soundtrack');
+  ui.sound.title=playing?'Pause soundtrack':error?'Coba muat ulang soundtrack':'Play soundtrack';
+  ui['sound-label'].textContent=loading?'Loading…':playing?'Pause':error?'Retry':'Play';
+  ui['sound-icon'].setAttribute('href',playing?'#i-pause':'#i-play');
+  $('sound-status').textContent={idle:'Mulai experience untuk memutar musik.',loading:'Menyiapkan soundtrack…',playing:'Playing · continuous loop',paused:'Paused · lanjut dari posisi terakhir',error:'Audio tidak tersedia. Kamera & efek tetap berjalan.'}[state];
+  $('sound-status').dataset.state=state;
+}
+ui.sound.addEventListener('click',()=>{void sound.toggle();});
+$('volume').addEventListener('input',e=>{const value=Number(e.target.value);sound.setVolume(value/100);$('volume-value').textContent=`${value}%`;});
 for(const card of cards)card.addEventListener('click',()=>{setManual(manual===card.dataset.preview?null:card.dataset.preview);if(manual&&ui.stage.getBoundingClientRect().bottom<0)ui.stage.scrollIntoView({behavior:effects.reduced?'instant':'smooth',block:'center'});});
 ui.auto.addEventListener('click',()=>setManual(null));ui.video.addEventListener('loadedmetadata',updateState);ui['close-photo'].addEventListener('click',()=>ui['photo-dialog'].close());ui['photo-dialog'].addEventListener('close',releasePhoto);
 qualitySelect.addEventListener('change',()=>applyQuality(quality.set(Number(qualitySelect.value),adaptive.checked,performance.now())));adaptive.addEventListener('change',()=>applyQuality(quality.set(Number(qualitySelect.value),adaptive.checked,performance.now())));flashToggle.addEventListener('change',()=>{effects.flashes=flashToggle.checked;});
 debug.addEventListener('toggle',()=>{if(debug.open){const hw=diagnostics.hardwareInfo();$('metric-cpu').textContent=hw.cores?`${hw.cores} logical cores${hw.ram?` · ~${hw.ram} GB RAM`:''}`:'Tidak tersedia';$('metric-gpu').textContent=hw.gpu;showMetrics();}});
 const metricsTimer=setInterval(metricsTick,1000);
-window.addEventListener('pagehide',()=>{stopCamera();releasePhoto();clearInterval(metricsTimer);});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});document.addEventListener('visibilitychange',()=>{sound.visibility();diagnostics.reset();if(document.hidden){if(frameId)cancelAnimationFrame(frameId);frameId=0;effects.last=0;}else{gate.reset();lastDetection=performance.now();ensureLoop();}});
-applyQuality(PRESETS[quality.level]);updateState();
+window.addEventListener('pagehide',()=>{stopCamera();void sound.dispose();releasePhoto();clearInterval(metricsTimer);});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});document.addEventListener('visibilitychange',()=>{diagnostics.reset();if(document.hidden){if(frameId)cancelAnimationFrame(frameId);frameId=0;effects.last=0;}else{gate.reset();lastDetection=performance.now();ensureLoop();}});
+applyQuality(PRESETS[quality.level]);updateState();updateSoundUI(sound.state);
