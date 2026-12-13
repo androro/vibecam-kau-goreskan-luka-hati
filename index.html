@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101114">
+  <meta name="description" content="VibeCam — ubah gesture tangan menjadi efek kamera real-time.">
+  <title>VibeCam — Make a move.</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
+    <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="m8 6 2-3h4l2 3"/><circle cx="12" cy="13" r="3.5"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="13" height="14" rx="3"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 9l5 6m0-6-5 6"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 24 24"><path d="M5 14a5 5 0 0 1-1-9 6.5 6.5 0 0 1 12-1A5 5 0 1 1 19 14h-1M8 15l-2 4m7-4-2 4m7-4-2 4"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20S3 15 3 8.7a5 5 0 0 1 9-3 5 5 0 0 1 9 3C21 15 12 20 12 20Z"/></symbol>
+    <symbol id="i-disco" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c-5 4-5 12 0 16m0-16c5 4 5 12 0 16M6 7.5h12M6 16.5h12M12 1v3m8 0 2-2"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM5 2v4M3 4h4m12 14v4m-2-2h4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark"><svg viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M11 9H7v7m18-7h4v7M7 21v6h7m15-6v6h-7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="m12 17 4 4 8-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Vibe<span class="brand-accent">Cam</span><small>GESTURE STUDIO</small></span></div>
+    <div class="header-right"><span class="private"><svg><use href="#i-lock"/></svg> Kamera privat</span><span class="version">V.02</span></div>
+  </header>
+  <main class="shell">
+    <section class="intro">
+      <div><div class="eyebrow"><span class="pulse-dot"></span> INTERACTIVE CAMERA PLAYGROUND</div><h1>Make a move<span>.</span><br class="mobile-break"> <span class="second-line">Catch a vibe.</span></h1><p>Gesture tanganmu, efek kameramu. Eksplorasi tiga vibe secara real-time.</p></div>
+      <div class="intro-index" aria-hidden="true"><span>01 — 03</span><i></i><span>REAL-TIME FX</span></div>
+    </section>
+    <div class="workspace">
+      <section class="studio" aria-label="Studio kamera">
+        <div class="panel-head"><div class="panel-title"><span class="tiny-icon"><svg><use href="#i-video"/></svg></span> Camera studio</div><div class="status" id="camera-status"><span></span><span id="camera-status-text">OFFLINE</span></div></div>
+        <div class="stage" id="stage" data-mode="idle">
+          <video id="video" autoplay muted playsinline aria-label="Pratinjau webcam"></video>
+          <div class="placeholder" id="placeholder">
+            <div class="focus-grid"></div>
+            <div class="placeholder-content"><div class="viewfinder"><span class="bracket tl"></span><span class="bracket tr"></span><span class="bracket bl"></span><span class="bracket br"></span><div class="orb"><svg><use href="#i-video"/></svg></div></div><h2 id="placeholder-title">Your vibe starts here.</h2><p id="placeholder-copy">Aktifkan kamera, lalu tunjukkan gesture dengan kedua tangan.</p><button class="primary inline-start" id="hero-start"><svg><use href="#i-video"/></svg> Start camera</button></div>
+          </div>
+          <canvas id="effects" aria-hidden="true"></canvas>
+          <div class="stage-top"><span class="stage-chip" id="mode-chip"><span class="mode-dot"></span><span id="mode-name">NO EFFECT</span></span><span class="stage-chip mirror-chip"><span id="stage-label">MIRROR VIEW</span></span></div>
+          <div class="stage-bottom"><span class="stage-coordinate">VC / LIVE STUDIO</span><span id="resolution">— × —</span></div>
+          <div class="capture-flash" id="capture-flash" aria-hidden="true"></div>
+        </div>
+        <div class="detection" role="status" aria-live="polite"><span class="detect-icon"><svg><use href="#i-sparkles"/></svg></span><div class="detect-copy"><span>GESTURE DETECTION</span><strong id="gesture-status">Kamera belum aktif</strong><small id="gesture-detail">Tunjukkan kedua tangan untuk memulai.</small></div><div class="hand-meter" aria-label="Tangan terdeteksi"><span id="hand-one">1</span><span id="hand-two">2</span><small id="hand-count">0/2</small></div></div>
+        <div class="controls"><button class="primary" id="start"><svg><use href="#i-video"/></svg><span>Start camera</span></button><button class="secondary" id="stop" disabled><svg><use href="#i-stop"/></svg><span>Stop</span></button><span class="control-spacer"></span><button class="secondary icon-button" id="sound" aria-pressed="false" aria-label="Aktifkan suara" title="Suara nonaktif"><svg><use id="sound-icon" href="#i-mute"/></svg><span id="sound-label">Sound off</span></button><button class="capture" id="capture" disabled aria-label="Ambil foto" title="Ambil foto"><svg><use href="#i-camera"/></svg><span>Capture</span></button></div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <div class="quality-bar"><label for="quality">QUALITY <select id="quality"><option value="0">Performance</option><option value="1" selected>Balanced</option><option value="2">Ultra</option></select></label><label class="quality-check"><input type="checkbox" id="adaptive" checked> Adaptive</label><label class="quality-check"><input type="checkbox" id="flashes" checked> Light pulses</label><span id="effective-quality" class="effective-quality">Balanced</span></div>
+        <details id="diagnostics" class="diagnostics"><summary><span>PERFORMANCE DIAGNOSTICS</span><span class="diagnostics-hint">Live metrics</span></summary><div class="metrics-grid">
+          <div><span>Camera FPS</span><strong id="metric-camera">—</strong></div><div><span>Rendering FPS</span><strong id="metric-render">—</strong></div><div><span>Gesture FPS</span><strong id="metric-gesture">—</strong></div><div><span>Inference (ms)</span><strong id="metric-inference">—</strong></div><div><span>Result latency (ms)</span><strong id="metric-latency">—</strong></div><div><span>Render JS (ms)</span><strong id="metric-frame">—</strong></div><div><span>Active particles</span><strong id="metric-particles">0</strong></div><div><span>Delegate</span><strong id="metric-delegate">—</strong></div>
+        </div><dl class="metric-spec"><dt>Inference backend</dt><dd id="metric-backend">—</dd><dt>Canvas resolution</dt><dd id="metric-canvas">—</dd><dt>Inference resolution</dt><dd id="metric-input">—</dd><dt>CPU / RAM hints</dt><dd id="metric-cpu">—</dd><dt>WebGL renderer</dt><dd id="metric-gpu">—</dd></dl><p class="metrics-note">Diukur per detik. Rendering FPS adalah cadence rAF; waktu render JS bukan waktu GPU. Browser tidak menyediakan persentase penggunaan CPU/GPU yang andal. Light pulses mengikuti prefers-reduced-motion.</p></details>
+
+      </section>
+      <aside class="guide" aria-label="Panduan gesture">
+        <div class="guide-title"><div><div class="eyebrow">THE GESTURE KIT</div><h2>Pick your vibe.</h2></div><span class="count-tag">03</span></div>
+        <p class="guide-copy">Gunakan kedua tangan dan tahan gesture sejenak untuk mengaktifkan efek.</p>
+        <div class="effect-list">
+          <button class="effect-card rain" data-preview="rain" aria-pressed="false"><div class="effect-visual"><svg><use href="#i-rain"/></svg></div><div class="effect-info"><span class="effect-number">01 / WEATHER</span><strong>Rain apocalypse</strong><span class="gesture-instruction">👎 👎 &nbsp; Dua jempol ke bawah</span></div><span class="preview-arrow" aria-hidden="true">↗</span></button>
+          <button class="effect-card love" data-preview="love" aria-pressed="false"><div class="effect-visual"><svg><use href="#i-heart"/></svg></div><div class="effect-info"><span class="effect-number">02 / FEELING</span><strong>Love explosion</strong><span class="gesture-instruction">🫶 &nbsp; Bentuk hati dengan 2 tangan</span></div><span class="preview-arrow" aria-hidden="true">↗</span></button>
+          <button class="effect-card disco" data-preview="disco" aria-pressed="false"><div class="effect-visual"><svg><use href="#i-disco"/></svg></div><div class="effect-info"><span class="effect-number">03 / ENERGY</span><strong>Disco overload</strong><span class="gesture-instruction">🤘 🤘 &nbsp; Tunjuk jari &amp; kelingking</span></div><span class="preview-arrow" aria-hidden="true">↗</span></button>
+        </div>
+        <div class="preview-note"><svg><use href="#i-sparkles"/></svg><div><strong>Curious? Try an effect.</strong><span>Ketuk kartu untuk demo manual, tanpa gesture atau kamera.</span></div></div>
+        <button class="auto-button" id="auto" disabled><span class="auto-indicator"></span> Kembali ke mode otomatis</button>
+        <div class="tip"><span>PRO TIP</span><p>Pastikan kedua tangan terlihat jelas, dengan pencahayaan yang cukup dan jari tidak tertutup.</p></div>
+      </aside>
+    </div>
+    <footer class="footer"><span><svg><use href="#i-lock"/></svg> Foto dan frame kamera diproses di perangkatmu.</span><span>BUILT FOR THE GOOD VIBES <span class="footer-star">✳</span></span></footer>
+  </main>
+  <dialog id="photo-dialog" aria-labelledby="photo-title"><div class="dialog-top"><div><div class="eyebrow">SNAPSHOT</div><h2 id="photo-title">Vibe captured.</h2></div><button class="icon-only" id="close-photo" aria-label="Tutup foto"><svg><use href="#i-close"/></svg></button></div><img id="photo-preview" alt="Foto kamera dengan efek VibeCam"><p>Foto ini hanya berada di perangkatmu.</p><a id="download" class="primary" download><svg><use href="#i-download"/></svg> Unduh foto PNG</a></dialog>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
