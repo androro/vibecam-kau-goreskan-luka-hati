@@ -1,0 +1,10 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {PRESETS,QualityController} from '../src/quality.js';
+import {ParticlePool} from '../src/effects.js';
+import {StabilityGate} from '../src/gestures.js';
+test('particle pool reuses removed object and obeys cap',()=>{const p=new ParticlePool(3),a=p.take(),b=p.take();assert.equal(p.take(2),null);p.remove(0);assert.equal(p.items[0],b);assert.equal(p.take(),a);assert.ok(p.take());assert.equal(p.take(),null);p.reset();assert.equal(p.count,0);assert.ok(p.take());});
+test('adaptive quality uses hysteresis and preset upper limit',()=>{const q=new QualityController(2);q.set(2,true,0);const slow={fps:35,frameMs:17};assert.equal(q.update(slow,3000),null);assert.equal(q.update(slow,4000),PRESETS[1]);assert.equal(q.update(slow,5000),null);q.update(slow,7000);assert.equal(q.update(slow,8000),PRESETS[0]);for(let i=0;i<7;i++)assert.equal(q.update({fps:60,frameMs:2},11000+i*1000),null);assert.equal(q.update({fps:60,frameMs:2},18000),PRESETS[1]);});
+test('manual quality disables automatic changes',()=>{const q=new QualityController(1,false);for(let i=0;i<10;i++)assert.equal(q.update({fps:15,frameMs:50},i*1000),null);assert.equal(q.level,1);});
+test('preset bounds target 15–20 inference FPS and lower resolution',()=>{assert.deepEqual(PRESETS.map(x=>x.rate),[15,18,20]);assert.deepEqual(PRESETS.map(x=>x.input),[320,416,512]);assert.ok(PRESETS.every(x=>x.pixels<=1000000));});
+test('updated gate holds effect for 650 ms without changing classifier',()=>{const g=new StabilityGate({exit:650});g.update('rain',0);assert.equal(g.update('rain',180),'rain');g.update('idle',200);assert.equal(g.update('idle',849),'rain');assert.equal(g.update('idle',850),'idle');});
